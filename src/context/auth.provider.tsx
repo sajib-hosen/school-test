@@ -9,7 +9,7 @@ import { useDispatch } from "react-redux";
 import $api from "../api/axios";
 import {
   loginSuccess,
-  logoutSuccess,
+  // logoutSuccess,
   refreshTokenSuccess,
 } from "../redux/slices/authSlice";
 import { refreshToken } from "../api/user/refresh-token";
@@ -54,8 +54,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
       return null;
     } catch (error) {
-      dispatch(logoutSuccess());
-      localStorage.removeItem("token");
+      // should no remove token
+      // dispatch(logoutSuccess());
+      // localStorage.removeItem("token");
       return null;
     }
   }, [dispatch]);
