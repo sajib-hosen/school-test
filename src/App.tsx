@@ -49,6 +49,11 @@ function App() {
 
             <Route path="/login" element={<Login />} />
 
+            <Route
+              path="/about"
+              element={<p>This page is under development</p>}
+            />
+
             <Route path="/forgot-password" element={<ForgotPassword />} />
 
             <Route

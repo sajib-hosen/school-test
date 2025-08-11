@@ -54,6 +54,7 @@ const Quiz = () => {
             certification: res.certification || null,
             eligibleToQuiz: res.eligibleToQuiz ?? true,
           });
+
           setSearchParams({ step: res.currentStep.toString() });
         }
       } catch (err) {

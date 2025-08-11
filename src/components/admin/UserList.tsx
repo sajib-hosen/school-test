@@ -11,15 +11,6 @@ import {
 } from "../ui/table";
 import { Button } from "../ui/button";
 import { toast } from "react-toastify";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-  DialogClose,
-} from "../ui/dialog";
 import UserDetailsDialog from "./UserDetails";
 
 type UserListProps = {
@@ -30,7 +21,7 @@ const UserList = ({ darkMode }: UserListProps) => {
   const [users, setUsers] = useState<UserResponse[]>([]);
   const [loading, setLoading] = useState(false);
   const [selectedUser, setSelectedUser] = useState<UserResponse | null>(null);
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
+
   const [searchParams, setSearchParams] = useSearchParams();
 
   useEffect(() => {
@@ -53,7 +44,6 @@ const UserList = ({ darkMode }: UserListProps) => {
   useEffect(() => {
     const userId = searchParams.get("user");
     if (!userId) {
-      setIsDialogOpen(false);
       setSelectedUser(null);
       return;
     }
@@ -62,10 +52,7 @@ const UserList = ({ darkMode }: UserListProps) => {
     const user = users.find((u) => u._id === userId);
     if (user) {
       setSelectedUser(user);
-      setIsDialogOpen(true);
     } else {
-      // User not found - close dialog & remove query param
-      setIsDialogOpen(false);
       setSelectedUser(null);
       setSearchParams((prev) => {
         prev.delete("user");
@@ -76,12 +63,11 @@ const UserList = ({ darkMode }: UserListProps) => {
 
   const handleDelete = async (id: string) => {
     try {
-      setUsers((prev) => prev.filter((user) => user._id !== id));
-      toast.success("User deleted successfully");
+      // setUsers((prev) => prev.filter((user) => user._id !== id));
+      toast.success("The function is under development");
 
       // If deleted user is selected, close dialog and remove query param
       if (selectedUser?._id === id) {
-        setIsDialogOpen(false);
         setSelectedUser(null);
         setSearchParams((prev) => {
           prev.delete("user");
@@ -95,17 +81,8 @@ const UserList = ({ darkMode }: UserListProps) => {
 
   const openUserDialog = (user: UserResponse) => {
     setSelectedUser(user);
-    setIsDialogOpen(true);
-    setSearchParams({ user: user._id });
-  };
 
-  const closeUserDialog = () => {
-    setIsDialogOpen(false);
-    setSelectedUser(null);
-    setSearchParams((prev) => {
-      prev.delete("user");
-      return prev;
-    });
+    setSearchParams({ user: user._id });
   };
 
   if (loading) return <p className="text-center mt-6">Loading users...</p>;

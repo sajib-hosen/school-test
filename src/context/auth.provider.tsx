@@ -1,5 +1,3 @@
-"use client";
-
 import React, {
   createContext,
   useCallback,
@@ -87,14 +85,33 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       async (error) => {
         const originalRequest = error.config;
 
-        if (error.response?.status === 401 && !originalRequest._retry) {
-          originalRequest._retry = true;
+        // Avoid retry loop for refresh-token or get-me endpoints
+        if (
+          originalRequest.url?.includes("/refresh-token") ||
+          originalRequest.url?.includes("/users/me")
+        ) {
+          return Promise.reject(error);
+        }
+
+        if (!originalRequest._retryCount) {
+          originalRequest._retryCount = 0;
+        }
+
+        if (error.response?.status === 401 && originalRequest._retryCount < 2) {
+          originalRequest._retryCount += 1;
+
           const newToken = await getAccessToken();
           if (newToken) {
             originalRequest.headers.Authorization = `Bearer ${newToken}`;
             return $api(originalRequest); // retry request
           }
         }
+
+        // if (originalRequest._retryCount >= 2) {
+        //   dispatch(logoutSuccess());
+        //   localStorage.removeItem("token");
+        // }
+
         return Promise.reject(error);
       }
     );
